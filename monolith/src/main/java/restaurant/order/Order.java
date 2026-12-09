@@ -7,6 +7,7 @@ import java.util.List;
 /** Product built by OrderBuilder, and State context (its status). */
 public class Order {
     private final List<MenuItem> items;
+    private OrderState state = new PlacedState();
 
     Order(List<MenuItem> items) {
         this.items = List.copyOf(items);
@@ -25,18 +26,22 @@ public class Order {
     }
 
     public String getStatus() {
-        return "";
+        return state.getName();
     }
 
     public void startPreparing() {
+        state.startPreparing(this);
     }
 
     public void markReady() {
+        state.markReady(this);
     }
 
     public void serve() {
+        state.serve(this);
     }
 
     void setState(OrderState state) {
+        this.state = state;
     }
 }
