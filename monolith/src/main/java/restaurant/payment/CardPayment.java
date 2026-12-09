@@ -4,6 +4,6 @@ public class CardPayment implements PaymentStrategy {
 
     @Override
     public String pay(double amount) {
-        return "";
+        return String.format("Paid $%.2f by card", amount);
     }
 }
