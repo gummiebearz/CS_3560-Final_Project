@@ -10,11 +10,11 @@ public class ExtraCheese extends AddOnDecorator {
 
     @Override
     public String getName() {
-        return "";
+        return item.getName() + " + Extra Cheese";
     }
 
     @Override
     public double getPrice() {
-        return 0.0;
+        return item.getPrice() + 1.00;
     }
 }

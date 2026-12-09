@@ -10,11 +10,11 @@ public class LargeSize extends AddOnDecorator {
 
     @Override
     public String getName() {
-        return "";
+        return item.getName() + " + Large Size";
     }
 
     @Override
     public double getPrice() {
-        return 0.0;
+        return item.getPrice() + 1.50;
     }
 }
