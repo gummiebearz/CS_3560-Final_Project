@@ -1,10 +1,22 @@
 package restaurant.menu;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Menu {
-    public Menu(List<MenuItemFactory> factories) {}
+    private final List<MenuItemFactory> factories;
+
+    public Menu(List<MenuItemFactory> factories) {
+        this.factories = List.copyOf(factories);
+    }
+
     public List<MenuItem> getItems() {
-        return null;
+        List<MenuItem> items = new ArrayList<>();
+        for (MenuItemFactory factory : factories) {
+            for (String name : factory.getItemNames()) {
+                items.add(factory.createItem(name));
+            }
+        }
+        return items;
     }
 }

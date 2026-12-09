@@ -1,15 +1,21 @@
 package restaurant.menu;
 
 public abstract class BaseMenuItem implements MenuItem {
-    protected BaseMenuItem(String name, double price) {}
+    private final String name;
+    private final double price;
+
+    protected BaseMenuItem(String name, double price) {
+        this.name = name;
+        this.price = price;
+    }
 
     @Override
     public String getName() {
-        return "";
+        return name;
     }
 
     @Override
     public double getPrice() {
-        return 0.0;
+        return price;
     }
 }

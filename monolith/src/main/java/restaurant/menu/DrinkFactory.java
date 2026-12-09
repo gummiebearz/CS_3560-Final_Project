@@ -3,18 +3,23 @@ package restaurant.menu;
 import java.util.List;
 
 public class DrinkFactory extends MenuItemFactory {
+
     @Override
     public String getCategory() {
-        return "";
+        return "Drink";
     }
 
     @Override
     public List<String> getItemNames() {
-        return null;
+        return List.of("Soda", "Coffee");
     }
 
     @Override
     public MenuItem createItem(String name) {
-        return null;
+        return switch (name) {
+            case "Soda" -> new Drink("Soda", 1.99);
+            case "Coffee" -> new Drink("Coffee", 2.50);
+            default -> throw unknownItem(name);
+        };
     }
 }
