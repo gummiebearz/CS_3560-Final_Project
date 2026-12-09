@@ -6,7 +6,7 @@ A small counter-service restaurant needs a simple console system. Customers buil
 
 ### Functional requirements
 
-1. View menu (entree, drinks, desserts)
+1. View menu (entree, drinks, desserts) (Factory Method)
 2. Add items to an order, with optional add-ons (extra cheese, large size) (Decorator pattern)
 3. Remove an item, undo the last action (Memento pattern)
 4. View order summary and total
@@ -23,12 +23,13 @@ A small counter-service restaurant needs a simple console system. Customers buil
 
 ### Use cases
 
-|#|Use Case|Actor|Pattern(s)|
-|1|View Menu|Customer|Factory Method|
-|2|Build order (add/customize/remove/undo)|Customer|Builder, Decorator, Command|
-|3|Pay and place order|Customer|Strategy, Observer|
-|4|Update order status|Kitchen|State, Observer|
-|5|View order status|Customer|State|
-|-|All requests go through one entry point|-|Facade|
+| # | Use Case | Actor | Pattern(s) |
+| --- | ---------- | ------- | ------------ |
+| 1 | View menu | Customer | Factory Method |
+| 2 | Build order (add/customize/remove/undo) | Customer | Builder, Decorator, Memento |
+| 3 | Pay and place order | Customer | Strategy, Observer |
+| 4 | Update order status | Kitchen | State, Observer |
+| 5 | View order status | Customer | State |
+| - | All requests go through one entry point | - | Facade |
 
 ## Distributed application
