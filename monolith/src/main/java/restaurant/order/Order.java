@@ -4,7 +4,7 @@ import restaurant.menu.MenuItem;
 
 import java.util.List;
 
-/** Product built by OrderBuilder. */
+/** Product built by OrderBuilder, and State context (its status). */
 public class Order {
     private final List<MenuItem> items;
 
@@ -22,5 +22,21 @@ public class Order {
             total += item.getPrice();
         }
         return total;
+    }
+
+    public String getStatus() {
+        return "";
+    }
+
+    public void startPreparing() {
+    }
+
+    public void markReady() {
+    }
+
+    public void serve() {
+    }
+
+    void setState(OrderState state) {
     }
 }

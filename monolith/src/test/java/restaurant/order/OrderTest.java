@@ -26,4 +26,23 @@ class OrderTest {
 
         assertEquals(11.98, order.getTotal(), 0.001);
     }
+
+    @Test
+    void getStatusIsPlacedForNewOrder() {
+        assertEquals("Placed", new Order(List.of(burger)).getStatus());
+    }
+
+    @Test
+    void statusMovesThroughFullLifecycle() {
+        Order order = new Order(List.of(burger));
+
+        order.startPreparing();
+        assertEquals("Preparing", order.getStatus());
+
+        order.markReady();
+        assertEquals("Ready", order.getStatus());
+
+        order.serve();
+        assertEquals("Served", order.getStatus());
+    }
 }
