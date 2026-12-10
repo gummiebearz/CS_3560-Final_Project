@@ -3,6 +3,7 @@ package restaurant.addon;
 import restaurant.menu.MenuItem;
 
 public class LargeSize extends AddOnDecorator {
+    private static final double PRICE = 1.50;
 
     public LargeSize(MenuItem item) {
         super(item);
@@ -15,6 +16,6 @@ public class LargeSize extends AddOnDecorator {
 
     @Override
     public double getPrice() {
-        return item.getPrice() + 1.50;
+        return item.getPrice() + PRICE;
     }
 }
