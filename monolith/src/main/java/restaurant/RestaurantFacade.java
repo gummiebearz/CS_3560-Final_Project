@@ -39,7 +39,11 @@ public class RestaurantFacade {
     // UC2 — Build order
     public void addItem(String itemName, List<String> addOns) {
         MenuItem item = findMenuItem(itemName);
+        List<String> available = item.getAvailableAddOns();
         for (String addOn : addOns) {
+            if (!available.contains(addOn)) {
+                throw new IllegalArgumentException(addOn + " is not available for " + itemName);
+            }
             item = applyAddOn(item, addOn);
         }
         OrderMemento before = builder.save();
@@ -48,7 +52,7 @@ public class RestaurantFacade {
     }
 
     public List<String> getAddOnsFor(String itemName) {
-        return List.of();
+        return findMenuItem(itemName).getAvailableAddOns();
     }
 
     public void removeItem(int index) {

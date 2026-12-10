@@ -9,6 +9,6 @@ public class Entree extends BaseMenuItem {
 
     @Override
     public List<String> getAvailableAddOns() {
-        return List.of();
+        return List.of("Extra Cheese", "Large Size");
     }
 }

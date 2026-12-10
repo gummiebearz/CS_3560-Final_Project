@@ -61,11 +61,14 @@ public class Main {
 
     private static void addItem() {
         String name = read("Item name: ");
-        String addOnText = read("Add-ons (Extra Cheese, Large Size; comma-separated, blank for none): ");
+        List<String> available = restaurant.getAddOnsFor(name);
         List<String> addOns = new ArrayList<>();
-        for (String addOn : addOnText.split(",")) {
-            if (!addOn.isBlank()) {
-                addOns.add(addOn.trim());
+        if (!available.isEmpty()) {
+            String prompt = "Add-ons (" + String.join(", ", available) + "; comma-separated, blank for none): ";
+            for (String addOn : read(prompt).split(",")) {
+                if (!addOn.isBlank()) {
+                    addOns.add(addOn.trim());
+                }
             }
         }
         restaurant.addItem(name, addOns);

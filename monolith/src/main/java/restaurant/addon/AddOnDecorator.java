@@ -14,6 +14,6 @@ public abstract class AddOnDecorator implements MenuItem {
 
     @Override
     public List<String> getAvailableAddOns() {
-        return List.of();
+        return item.getAvailableAddOns();
     }
 }

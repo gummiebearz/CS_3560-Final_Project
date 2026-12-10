@@ -9,6 +9,6 @@ public class Drink extends BaseMenuItem {
 
     @Override
     public List<String> getAvailableAddOns() {
-        return List.of();
+        return List.of("Large Size");
     }
 }
