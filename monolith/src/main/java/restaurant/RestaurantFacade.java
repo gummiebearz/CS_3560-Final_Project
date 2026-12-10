@@ -38,17 +38,8 @@ public class RestaurantFacade {
 
     // UC2 — Build order
     public void addItem(String itemName, List<String> addOns) {
-        MenuItem item = findMenuItem(itemName);
-        List<String> available = item.getAvailableAddOns();
-        for (String addOn : addOns) {
-            if (!available.contains(addOn)) {
-                throw new IllegalArgumentException(addOn + " is not available for " + itemName);
-            }
-            item = applyAddOn(item, addOn);
-        }
-        OrderMemento before = builder.save();
-        builder.addItem(item);
-        history.push(before);
+        MenuItem item = createOrderItem(itemName, addOns);
+        recordChange(() -> builder.addItem(item));
     }
 
     public List<String> getAddOnsFor(String itemName) {
@@ -56,9 +47,7 @@ public class RestaurantFacade {
     }
 
     public void removeItem(int index) {
-        OrderMemento before = builder.save();
-        builder.removeItem(index);
-        history.push(before);
+        recordChange(() -> builder.removeItem(index));
     }
 
     public void undo() {
@@ -102,6 +91,25 @@ public class RestaurantFacade {
     // UC5 — View order status
     public String getOrderStatus(int orderNumber) {
         return findPlacedOrder(orderNumber).getStatus();
+    }
+
+    /** Memento: snapshot the order, apply the change, keep the snapshot only if the change worked. */
+    private void recordChange(Runnable change) {
+        OrderMemento before = builder.save();
+        change.run();
+        history.push(before);
+    }
+
+    private MenuItem createOrderItem(String itemName, List<String> addOns) {
+        MenuItem item = findMenuItem(itemName);
+        List<String> available = item.getAvailableAddOns();
+        for (String addOn : addOns) {
+            if (!available.contains(addOn)) {
+                throw new IllegalArgumentException(addOn + " is not available for " + itemName);
+            }
+            item = applyAddOn(item, addOn);
+        }
+        return item;
     }
 
     private String placeOrder(PaymentStrategy payment) {
