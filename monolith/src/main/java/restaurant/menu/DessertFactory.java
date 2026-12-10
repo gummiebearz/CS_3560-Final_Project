@@ -1,8 +1,15 @@
 package restaurant.menu;
 
-import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class DessertFactory extends MenuItemFactory {
+    private final Map<String, Double> prices = new LinkedHashMap<>();
+
+    public DessertFactory() {
+        prices.put("Cake", 4.99);
+        prices.put("Ice Cream", 3.50);
+    }
 
     @Override
     public String getCategory() {
@@ -10,16 +17,12 @@ public class DessertFactory extends MenuItemFactory {
     }
 
     @Override
-    public List<String> getItemNames() {
-        return List.of("Cake", "Ice Cream");
+    protected Map<String, Double> getPrices() {
+        return prices;
     }
 
     @Override
-    public MenuItem createItem(String name) {
-        return switch (name) {
-            case "Cake" -> new Dessert("Cake", 4.99);
-            case "Ice Cream" -> new Dessert("Ice Cream", 3.50);
-            default -> throw unknownItem(name);
-        };
+    protected MenuItem newItem(String name, double price) {
+        return new Dessert(name, price);
     }
 }
