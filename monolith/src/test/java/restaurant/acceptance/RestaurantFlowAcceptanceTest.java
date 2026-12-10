@@ -39,4 +39,19 @@ class RestaurantFlowAcceptanceTest {
         // And a served order cannot go back to Preparing
         assertThrows(IllegalStateException.class, () -> restaurant.startPreparing(1));
     }
+
+    @Test
+    void customerCannotAddCheeseToADrink() {
+        RestaurantFacade restaurant = new RestaurantFacade();
+
+        // Given a Soda only offers Large Size
+        assertEquals(List.of("Large Size"), restaurant.getAddOnsFor("Soda"));
+
+        // When the customer asks for a Soda with Extra Cheese, then it is rejected
+        assertThrows(IllegalArgumentException.class,
+                () -> restaurant.addItem("Soda", List.of("Extra Cheese")));
+
+        // And nothing is added to the order
+        assertEquals(List.of(), restaurant.getOrderItems());
+    }
 }

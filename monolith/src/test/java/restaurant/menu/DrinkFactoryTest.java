@@ -32,4 +32,9 @@ class DrinkFactoryTest {
     void createItemThrowsForUnknownName() {
         assertThrows(IllegalArgumentException.class, () -> factory.createItem("Juice"));
     }
+
+    @Test
+    void createdDrinkOffersLargeSize() {
+        assertEquals(List.of("Large Size"), factory.createItem("Soda").getAvailableAddOns());
+    }
 }

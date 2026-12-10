@@ -124,4 +124,22 @@ class RestaurantFacadeTest {
     void getOrderStatusThrowsForUnknownOrderNumber() {
         assertThrows(IllegalArgumentException.class, () -> facade.getOrderStatus(1));
     }
+
+    @Test
+    void getAddOnsForReturnsAddOnsOfThatItem() {
+        assertEquals(List.of("Extra Cheese", "Large Size"), facade.getAddOnsFor("Burger"));
+        assertEquals(List.of("Large Size"), facade.getAddOnsFor("Soda"));
+        assertEquals(List.of(), facade.getAddOnsFor("Cake"));
+    }
+
+    @Test
+    void getAddOnsForThrowsForUnknownItem() {
+        assertThrows(IllegalArgumentException.class, () -> facade.getAddOnsFor("Pizza"));
+    }
+
+    @Test
+    void addItemRejectsAddOnNotAvailableForItem() {
+        assertThrows(IllegalArgumentException.class, () -> facade.addItem("Soda", List.of("Extra Cheese")));
+        assertEquals(List.of(), orderItemNames());
+    }
 }
