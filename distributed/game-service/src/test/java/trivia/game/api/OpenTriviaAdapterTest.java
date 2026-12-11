@@ -61,4 +61,12 @@ class OpenTriviaAdapterTest {
 
         assertThrows(IllegalArgumentException.class, () -> adapter.fetchQuestions(1));
     }
+
+    @Test
+    void fetchQuestionsThrowsWhenApiReportsAnError() {
+        // Open Trivia DB uses response_code 5 for "too many requests"
+        OpenTriviaAdapter adapter = new OpenTriviaAdapter(amount -> new OpenTriviaResponse(5, List.of()));
+
+        assertThrows(IllegalStateException.class, () -> adapter.fetchQuestions(3));
+    }
 }
