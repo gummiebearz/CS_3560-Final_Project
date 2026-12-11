@@ -1,0 +1,22 @@
+### 1. Create a game (copies the id automatically)
+POST http://localhost:8080/games
+Content-Type: application/json
+
+{"player": "Vivian", "scoringMode": "streak"}
+
+> {% client.global.set("gameId", response.body.id); %}
+
+### 2. Start it
+POST http://localhost:8080/games/{{gameId}}/start
+
+### 3. Get the current question
+GET http://localhost:8080/games/{{gameId}}/question
+
+### 4. Answer (change the answer, then repeat 3 and 4)
+POST http://localhost:8080/games/{{gameId}}/answers
+Content-Type: application/json
+
+{"answer": "True"}
+
+### 5. Leaderboard (scoring-service)
+GET http://localhost:8081/scores
