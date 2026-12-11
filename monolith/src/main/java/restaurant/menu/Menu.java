@@ -19,4 +19,8 @@ public class Menu {
         }
         return items;
     }
+
+    public MenuItem findItem(String name) {
+        return null;
+    }
 }
