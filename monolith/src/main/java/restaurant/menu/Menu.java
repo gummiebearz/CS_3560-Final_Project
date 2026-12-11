@@ -21,6 +21,11 @@ public class Menu {
     }
 
     public MenuItem findItem(String name) {
-        return null;
+        for (MenuItemFactory factory : factories) {
+            if (factory.getItemNames().contains(name)) {
+                return factory.createItem(name);
+            }
+        }
+        throw new IllegalArgumentException("Not on the menu: " + name);
     }
 }

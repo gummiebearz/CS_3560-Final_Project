@@ -43,7 +43,7 @@ public class RestaurantFacade {
     }
 
     public List<String> getAddOnsFor(String itemName) {
-        return findMenuItem(itemName).getAvailableAddOns();
+        return menu.findItem(itemName).getAvailableAddOns();
     }
 
     public void removeItem(int index) {
@@ -101,7 +101,7 @@ public class RestaurantFacade {
     }
 
     private MenuItem createOrderItem(String itemName, List<String> addOns) {
-        MenuItem item = findMenuItem(itemName);
+        MenuItem item = menu.findItem(itemName);
         List<String> available = item.getAvailableAddOns();
         for (String addOn : addOns) {
             if (!available.contains(addOn)) {
@@ -117,15 +117,6 @@ public class RestaurantFacade {
         builder = new OrderBuilder();
         history = new OrderHistory();
         return receipt;
-    }
-
-    private MenuItem findMenuItem(String name) {
-        for (MenuItem item : menu.getItems()) {
-            if (item.getName().equals(name)) {
-                return item;
-            }
-        }
-        throw new IllegalArgumentException("Not on the menu: " + name);
     }
 
     private MenuItem applyAddOn(MenuItem item, String addOn) {
