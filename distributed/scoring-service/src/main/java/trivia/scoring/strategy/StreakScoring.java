@@ -7,6 +7,6 @@ public class StreakScoring implements ScoringStrategy {
 
     @Override
     public int pointsFor(AnswerSubmittedEvent answer) {
-        return 0;
+        return answer.correct() ? answer.streak() : 0;
     }
 }

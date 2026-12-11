@@ -7,6 +7,10 @@ package trivia.scoring.messaging;
 public abstract class MessageHandler<T> {
 
     public final boolean handle(T message) {
+        if (message == null || !isValid(message)) {
+            return false;
+        }
+        process(message);
         return true;
     }
 

@@ -7,6 +7,14 @@ public class ClassicScoring implements ScoringStrategy {
 
     @Override
     public int pointsFor(AnswerSubmittedEvent answer) {
-        return 0;
+        if (!answer.correct()) {
+            return 0;
+        }
+        return switch (answer.difficulty()) {
+            case "easy" -> 1;
+            case "medium" -> 2;
+            case "hard" -> 3;
+            default -> throw new IllegalArgumentException("Unknown difficulty: " + answer.difficulty());
+        };
     }
 }
