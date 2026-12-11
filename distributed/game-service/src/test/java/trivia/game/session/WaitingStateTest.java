@@ -9,7 +9,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class WaitingStateTest {
     private final WaitingState state = new WaitingState();
-    private final Game game = new Game("g1", "Vivian", List.of(new TrueFalseQuestion("Q1", "easy", "True")));
+    private final Game game = new Game("g1", "Vivian", "classic",
+            List.of(new TrueFalseQuestion("Q1", "easy", "True")));
 
     @Test
     void getNameReturnsWaiting() {

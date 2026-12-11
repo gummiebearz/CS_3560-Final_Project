@@ -7,13 +7,14 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class FinishedStateTest {
-    private final FinishedState state = new FinishedState();
-    private final Game game = new Game("g1", "Vivian", List.of(new TrueFalseQuestion("Q1", "easy", "True")));
+class GameOverStateTest {
+    private final GameOverState state = new GameOverState();
+    private final Game game = new Game("g1", "Vivian", "classic",
+            List.of(new TrueFalseQuestion("Q1", "easy", "True")));
 
     @Test
-    void getNameReturnsFinished() {
-        assertEquals("Finished", state.getName());
+    void getNameReturnsGameOver() {
+        assertEquals("GameOver", state.getName());
     }
 
     @Test

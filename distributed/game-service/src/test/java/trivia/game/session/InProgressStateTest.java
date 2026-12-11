@@ -13,6 +13,12 @@ class InProgressStateTest {
     private final Question first = new TrueFalseQuestion("Q1", "easy", "True");
     private final Question second = new TrueFalseQuestion("Q2", "easy", "False");
 
+    private Game gameWith(Question... questions) {
+        Game game = new Game("g1", "Vivian", "classic", List.of(questions));
+        game.setState(state);
+        return game;
+    }
+
     @Test
     void getNameReturnsInProgress() {
         assertEquals("InProgress", state.getName());
@@ -20,36 +26,42 @@ class InProgressStateTest {
 
     @Test
     void getCurrentQuestionReturnsQuestionAtCurrentIndex() {
-        Game game = new Game("g1", "Vivian", List.of(first, second));
-
-        assertSame(first, state.getCurrentQuestion(game));
+        assertSame(first, state.getCurrentQuestion(gameWith(first, second)));
     }
 
     @Test
-    void submitAnswerReturnsResultAndMovesToNextQuestion() {
-        Game game = new Game("g1", "Vivian", List.of(first, second));
-        game.setState(state);
+    void correctAnswerAddsToStreakAndMovesToNextQuestion() {
+        Game game = gameWith(first, second);
 
         assertTrue(state.submitAnswer(game, "True"));
 
+        assertEquals(1, game.getStreak());
         assertSame(second, game.getCurrentQuestion());
         assertEquals("InProgress", game.getStatus());
     }
 
     @Test
-    void submitAnswerOnLastQuestionFinishesGame() {
-        Game game = new Game("g1", "Vivian", List.of(first));
-        game.setState(state);
+    void wrongAnswerCostsALifeAndResetsStreak() {
+        Game game = gameWith(first, second);
+        state.submitAnswer(game, "True");
 
-        state.submitAnswer(game, "False");
+        assertFalse(state.submitAnswer(game, "True"));
 
-        assertEquals("Finished", game.getStatus());
+        assertEquals(0, game.getStreak());
+        assertEquals(2, game.getLives());
+    }
+
+    @Test
+    void answeringLastQuestionEndsGame() {
+        Game game = gameWith(first);
+
+        state.submitAnswer(game, "True");
+
+        assertEquals("GameOver", game.getStatus());
     }
 
     @Test
     void startThrows() {
-        Game game = new Game("g1", "Vivian", List.of(first));
-
-        assertThrows(IllegalStateException.class, () -> state.start(game));
+        assertThrows(IllegalStateException.class, () -> state.start(gameWith(first)));
     }
 }
