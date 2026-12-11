@@ -25,8 +25,12 @@ public class OpenTriviaAdapter implements QuestionSource {
 
     @Override
     public List<Question> fetchQuestions(int amount) {
+        OpenTriviaResponse response = api.fetch(amount);
+        if (response.response_code() != 0) {
+            throw new IllegalStateException("Open Trivia DB returned response code " + response.response_code());
+        }
         List<Question> questions = new ArrayList<>();
-        for (OpenTriviaQuestion raw : api.fetch(amount).results()) {
+        for (OpenTriviaQuestion raw : response.results()) {
             questions.add(convert(raw));
         }
         return questions;
