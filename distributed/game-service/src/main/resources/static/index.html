@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Survival Trivia</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #f4f5f7; margin: 0; padding: 24px; color: #222; }
+        h1 { margin: 0 0 16px; }
+        .layout { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; max-width: 1000px; }
+        .card { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+        label { display: block; margin-bottom: 8px; }
+        input, select, button { font-size: 15px; padding: 6px 10px; }
+        button { cursor: pointer; border: 1px solid #ccc; border-radius: 6px; background: #fff; }
+        button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+        button:disabled { opacity: .5; cursor: default; }
+        .stats { display: flex; gap: 24px; margin: 12px 0; font-size: 18px; }
+        .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+        .choices button { padding: 12px; text-align: left; }
+        .difficulty { font-size: 13px; text-transform: uppercase; color: #666; }
+        .feedback { margin-top: 12px; font-weight: bold; min-height: 1.2em; }
+        .correct { color: #15803d; }
+        .wrong, .error { color: #b91c1c; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 6px; border-bottom: 1px solid #eee; }
+    </style>
+</head>
+<body>
+<h1>🧠 Survival Trivia</h1>
+<div class="layout">
+    <div>
+        <div class="card">
+            <label>Player <input id="player" value="Vivian"></label>
+            <label>Scoring mode
+                <select id="mode">
+                    <option value="classic">Classic (points by difficulty)</option>
+                    <option value="streak">Streak (points grow with your streak)</option>
+                </select>
+            </label>
+            <button class="primary" id="createBtn">New game</button>
+            <button id="startBtn" disabled>Start</button>
+            <div class="stats">
+                <span>Status: <b id="status">-</b></span>
+                <span>Lives: <b id="lives">-</b></span>
+                <span>Streak: <b id="streak">-</b></span>
+            </div>
+            <div class="error" id="error"></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+            <div class="difficulty" id="difficulty"></div>
+            <h3 id="question">Create and start a game to get a question.</h3>
+            <div class="choices" id="choices"></div>
+            <div class="feedback" id="feedback"></div>
+        </div>
+    </div>
+    <div class="card">
+        <h3>🏆 Leaderboard <small>(scoring-service)</small></h3>
+        <table>
+            <thead><tr><th>Player</th><th>Mode</th><th>Points</th></tr></thead>
+            <tbody id="scores"></tbody>
+        </table>
+        <button id="refreshBtn" style="margin-top:12px">Refresh</button>
+    </div>
+</div>
+
+<script>
+    // game-service serves this page; scoring-service runs on port 8081
+    const GAME_API = "";
+    const SCORE_API = location.hostname === "localhost"
+        ? "http://localhost:8081"
+        : location.origin.replace("-8080.", "-8081.");
+    let gameId = null;
+
+    const $ = id => document.getElementById(id);
+
+    async function call(url, method = "GET", body) {
+        const response = await fetch(url, {
+            method,
+            headers: body ? {"Content-Type": "application/json"} : {},
+            body: body ? JSON.stringify(body) : undefined
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.error || response.statusText);
+        }
+        return data;
+    }
+
+    function showGame(game) {
+        $("status").textContent = game.status;
+        $("lives").textContent = "❤️".repeat(game.lives) || "0";
+        $("streak").textContent = game.streak;
+        $("startBtn").disabled = game.status !== "Waiting";
+    }
+
+    function showError(error) {
+        $("error").textContent = error ? error.message : "";
+    }
+
+    async function createGame() {
+        try {
+            showError(null);
+            const game = await call(GAME_API + "/games", "POST",
+                {player: $("player").value, scoringMode: $("mode").value});
+            gameId = game.id;
+            showGame(game);
+            $("question").textContent = "Press Start to begin.";
+            $("difficulty").textContent = "";
+            $("choices").innerHTML = "";
+            $("feedback").textContent = "";
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    async function startGame() {
+        try {
+            showError(null);
+            showGame(await call(GAME_API + "/games/" + gameId + "/start", "POST"));
+            await loadQuestion();
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    async function loadQuestion() {
+        const question = await call(GAME_API + "/games/" + gameId + "/question");
+        $("difficulty").textContent = question.difficulty;
+        $("question").textContent = question.text;
+        $("choices").innerHTML = "";
+        for (const choice of question.choices) {
+            const button = document.createElement("button");
+            button.textContent = choice;
+            button.onclick = () => answer(choice);
+            $("choices").appendChild(button);
+        }
+    }
+
+    async function answer(choice) {
+        try {
+            showError(null);
+            const result = await call(GAME_API + "/games/" + gameId + "/answers", "POST", {answer: choice});
+            $("feedback").textContent = result.correct ? "✅ Correct!" : "❌ Wrong!";
+            $("feedback").className = "feedback " + (result.correct ? "correct" : "wrong");
+            showGame({status: result.status, lives: result.lives, streak: result.streak});
+            if (result.status === "InProgress") {
+                await loadQuestion();
+            } else {
+                $("question").textContent = "💀 Game over!";
+                $("difficulty").textContent = "";
+                $("choices").innerHTML = "";
+            }
+            // scoring happens asynchronously through RabbitMQ, so wait a moment before reading scores
+            setTimeout(loadScores, 500);
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    async function loadScores() {
+        try {
+            const scores = await call(SCORE_API + "/scores");
+            $("scores").innerHTML = "";
+            for (const entry of scores) {
+                const row = document.createElement("tr");
+                for (const value of [entry.player, entry.scoringMode, entry.points]) {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                }
+                $("scores").appendChild(row);
+            }
+        } catch (error) {
+            showError(new Error("Could not load scores: " + error.message));
+        }
+    }
+
+    $("createBtn").onclick = createGame;
+    $("startBtn").onclick = startGame;
+    $("refreshBtn").onclick = loadScores;
+    loadScores();
+</script>
+</body>
+</html>

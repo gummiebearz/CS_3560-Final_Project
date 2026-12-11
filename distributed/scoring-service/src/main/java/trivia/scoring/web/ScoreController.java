@@ -16,6 +16,7 @@ public class ScoreController {
         this.scoreboard = scoreboard;
     }
 
+    @CrossOrigin(origins = "*")
     @GetMapping("/scores")
     public List<ScoreEntry> getLeaderboard() {
         return scoreboard.getLeaderboard();
