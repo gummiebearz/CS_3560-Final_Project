@@ -4,10 +4,11 @@ class WaitingState extends BaseGameState {
 
     @Override
     public String getName() {
-        return "";
+        return "Waiting";
     }
 
     @Override
     public void start(Game game) {
+        game.setState(new InProgressState());
     }
 }

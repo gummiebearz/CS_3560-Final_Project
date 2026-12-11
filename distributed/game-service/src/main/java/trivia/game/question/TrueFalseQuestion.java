@@ -10,6 +10,6 @@ public class TrueFalseQuestion extends Question {
 
     @Override
     public List<String> getChoices() {
-        return List.of();
+        return List.of("True", "False");
     }
 }

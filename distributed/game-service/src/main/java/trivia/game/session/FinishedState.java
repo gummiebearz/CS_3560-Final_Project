@@ -4,6 +4,6 @@ class FinishedState extends BaseGameState {
 
     @Override
     public String getName() {
-        return "";
+        return "Finished";
     }
 }

@@ -7,6 +7,6 @@ public class TrueFalseQuestionFactory extends QuestionFactory {
     @Override
     public Question createQuestion(String text, String difficulty,
                                    String correctAnswer, List<String> incorrectAnswers) {
-        return null;
+        return new TrueFalseQuestion(text, difficulty, correctAnswer);
     }
 }

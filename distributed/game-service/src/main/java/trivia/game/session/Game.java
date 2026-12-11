@@ -6,44 +6,55 @@ import java.util.List;
 
 /** State context: one player's game of trivia questions. */
 public class Game {
+    private final String id;
+    private final String player;
+    private final List<Question> questions;
+    private int currentIndex = 0;
+    private GameState state = new WaitingState();
 
     public Game(String id, String player, List<Question> questions) {
+        this.id = id;
+        this.player = player;
+        this.questions = List.copyOf(questions);
     }
 
     public String getId() {
-        return "";
+        return id;
     }
 
     public String getPlayer() {
-        return "";
+        return player;
     }
 
     public String getStatus() {
-        return "";
+        return state.getName();
     }
 
     public void start() {
+        state.start(this);
     }
 
     public Question getCurrentQuestion() {
-        return null;
+        return state.getCurrentQuestion(this);
     }
 
     public boolean submitAnswer(String answer) {
-        return false;
+        return state.submitAnswer(this, answer);
     }
 
     void setState(GameState state) {
+        this.state = state;
     }
 
     Question questionAtCurrentIndex() {
-        return null;
+        return questions.get(currentIndex);
     }
 
     void moveToNextQuestion() {
+        currentIndex++;
     }
 
     boolean hasCurrentQuestion() {
-        return false;
+        return currentIndex < questions.size();
     }
 }

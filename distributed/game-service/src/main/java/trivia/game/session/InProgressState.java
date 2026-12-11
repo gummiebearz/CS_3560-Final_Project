@@ -6,16 +6,21 @@ class InProgressState extends BaseGameState {
 
     @Override
     public String getName() {
-        return "";
+        return "InProgress";
     }
 
     @Override
     public Question getCurrentQuestion(Game game) {
-        return null;
+        return game.questionAtCurrentIndex();
     }
 
     @Override
     public boolean submitAnswer(Game game, String answer) {
-        return false;
+        boolean correct = game.questionAtCurrentIndex().isCorrect(answer);
+        game.moveToNextQuestion();
+        if (!game.hasCurrentQuestion()) {
+            game.setState(new FinishedState());
+        }
+        return correct;
     }
 }

@@ -7,6 +7,6 @@ public class MultipleChoiceQuestionFactory extends QuestionFactory {
     @Override
     public Question createQuestion(String text, String difficulty,
                                    String correctAnswer, List<String> incorrectAnswers) {
-        return null;
+        return new MultipleChoiceQuestion(text, difficulty, correctAnswer, incorrectAnswers);
     }
 }

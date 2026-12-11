@@ -7,15 +7,20 @@ abstract class BaseGameState implements GameState {
 
     @Override
     public void start(Game game) {
+        throw notAllowed("start");
     }
 
     @Override
     public Question getCurrentQuestion(Game game) {
-        return null;
+        throw notAllowed("get a question from");
     }
 
     @Override
     public boolean submitAnswer(Game game, String answer) {
-        return false;
+        throw notAllowed("answer");
+    }
+
+    private IllegalStateException notAllowed(String action) {
+        return new IllegalStateException("Cannot " + action + " a game that is " + getName());
     }
 }
