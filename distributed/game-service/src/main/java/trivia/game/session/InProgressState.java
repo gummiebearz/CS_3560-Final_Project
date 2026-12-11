@@ -19,7 +19,7 @@ class InProgressState extends BaseGameState {
         boolean correct = game.questionAtCurrentIndex().isCorrect(answer);
         game.moveToNextQuestion();
         if (!game.hasCurrentQuestion()) {
-            game.setState(new FinishedState());
+            game.setState(new GameOverState());
         }
         return correct;
     }

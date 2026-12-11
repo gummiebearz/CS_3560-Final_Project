@@ -4,7 +4,7 @@ import trivia.game.question.Question;
 
 import java.util.List;
 
-/** State context: one player's game of trivia questions. */
+/** State context: one player's survival game (3 lives) of trivia questions. */
 public class Game {
     private final String id;
     private final String player;
@@ -12,7 +12,7 @@ public class Game {
     private int currentIndex = 0;
     private GameState state = new WaitingState();
 
-    public Game(String id, String player, List<Question> questions) {
+    public Game(String id, String player, String scoringMode, List<Question> questions) {
         this.id = id;
         this.player = player;
         this.questions = List.copyOf(questions);
@@ -24,6 +24,18 @@ public class Game {
 
     public String getPlayer() {
         return player;
+    }
+
+    public String getScoringMode() {
+        return "";
+    }
+
+    public int getLives() {
+        return 0;
+    }
+
+    public int getStreak() {
+        return 0;
     }
 
     public String getStatus() {
@@ -56,5 +68,15 @@ public class Game {
 
     boolean hasCurrentQuestion() {
         return currentIndex < questions.size();
+    }
+
+    void recordCorrectAnswer() {
+    }
+
+    void recordWrongAnswer() {
+    }
+
+    boolean hasLivesLeft() {
+        return true;
     }
 }
