@@ -6,15 +6,21 @@ import java.util.List;
 
 /** State context: one player's survival game (3 lives) of trivia questions. */
 public class Game {
+    private static final int STARTING_LIVES = 3;
+
     private final String id;
     private final String player;
+    private final String scoringMode;
     private final List<Question> questions;
     private int currentIndex = 0;
+    private int lives = STARTING_LIVES;
+    private int streak = 0;
     private GameState state = new WaitingState();
 
     public Game(String id, String player, String scoringMode, List<Question> questions) {
         this.id = id;
         this.player = player;
+        this.scoringMode = scoringMode;
         this.questions = List.copyOf(questions);
     }
 
@@ -27,15 +33,15 @@ public class Game {
     }
 
     public String getScoringMode() {
-        return "";
+        return scoringMode;
     }
 
     public int getLives() {
-        return 0;
+        return lives;
     }
 
     public int getStreak() {
-        return 0;
+        return streak;
     }
 
     public String getStatus() {
@@ -71,12 +77,15 @@ public class Game {
     }
 
     void recordCorrectAnswer() {
+        streak++;
     }
 
     void recordWrongAnswer() {
+        streak = 0;
+        lives--;
     }
 
     boolean hasLivesLeft() {
-        return true;
+        return lives > 0;
     }
 }

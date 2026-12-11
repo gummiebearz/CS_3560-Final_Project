@@ -5,6 +5,6 @@ class GameOverState extends BaseGameState {
 
     @Override
     public String getName() {
-        return "";
+        return "GameOver";
     }
 }

@@ -17,8 +17,13 @@ class InProgressState extends BaseGameState {
     @Override
     public boolean submitAnswer(Game game, String answer) {
         boolean correct = game.questionAtCurrentIndex().isCorrect(answer);
+        if (correct) {
+            game.recordCorrectAnswer();
+        } else {
+            game.recordWrongAnswer();
+        }
         game.moveToNextQuestion();
-        if (!game.hasCurrentQuestion()) {
+        if (!game.hasLivesLeft() || !game.hasCurrentQuestion()) {
             game.setState(new GameOverState());
         }
         return correct;
