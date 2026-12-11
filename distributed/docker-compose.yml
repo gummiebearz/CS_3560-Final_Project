@@ -1,0 +1,6 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "5672:5672"     # app connections
+      - "15672:15672"   # dashboard: http://localhost:15672 (guest / guest)
