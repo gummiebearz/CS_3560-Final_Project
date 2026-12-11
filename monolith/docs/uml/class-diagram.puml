@@ -1,0 +1,302 @@
+@startuml class-diagram
+title Restaurant Ordering (Monolith) - Class Diagram
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package restaurant {
+  class Main {
+    - {static} restaurant : RestaurantFacade
+    - {static} in : Scanner
+    + {static} main(args : String[]) : void
+    - {static} printOptions() : void
+    - {static} handle(choice : String) : void
+    - {static} addItem() : void
+    - {static} removeItem() : void
+    - {static} viewOrder() : void
+    - {static} payAndPlace() : void
+    - {static} updateStatus() : void
+    - {static} printItems(items : List<MenuItem>) : void
+    - {static} read(prompt : String) : String
+    - {static} readNumber(prompt : String) : int
+  }
+
+  class RestaurantFacade {
+    - menu : Menu
+    - counter : OrderCounter
+    - kitchen : Kitchen
+    - builder : OrderBuilder
+    - history : OrderHistory
+    + RestaurantFacade()
+    + getMenu() : List<MenuItem>
+    + addItem(itemName : String, addOns : List<String>) : void
+    + getAddOnsFor(itemName : String) : List<String>
+    + removeItem(index : int) : void
+    + undo() : void
+    + getOrderItems() : List<MenuItem>
+    + getOrderTotal() : double
+    + payByCash(amountTendered : double) : String
+    + payByCard() : String
+    + getPlacedOrderCount() : int
+    + startPreparing(orderNumber : int) : void
+    + markReady(orderNumber : int) : void
+    + serve(orderNumber : int) : void
+    + getOrderStatus(orderNumber : int) : String
+    - recordChange(change : Runnable) : void
+    - createOrderItem(itemName : String, addOns : List<String>) : MenuItem
+    - placeOrder(payment : PaymentStrategy) : String
+    - applyAddOn(item : MenuItem, addOn : String) : MenuItem
+    - findPlacedOrder(orderNumber : int) : Order
+  }
+}
+
+package restaurant.menu {
+  interface MenuItem {
+    + getName() : String
+    + getPrice() : double
+    + getAvailableAddOns() : List<String>
+  }
+
+  abstract class BaseMenuItem {
+    - name : String
+    - price : double
+    # BaseMenuItem(name : String, price : double)
+    + getName() : String
+    + getPrice() : double
+  }
+
+  class Entree {
+    + Entree(name : String, price : double)
+    + getAvailableAddOns() : List<String>
+  }
+
+  class Drink {
+    + Drink(name : String, price : double)
+    + getAvailableAddOns() : List<String>
+  }
+
+  class Dessert {
+    + Dessert(name : String, price : double)
+    + getAvailableAddOns() : List<String>
+  }
+
+  abstract class MenuItemFactory {
+    + {abstract} getCategory() : String
+    # {abstract} getPrices() : Map<String, Double>
+    # {abstract} newItem(name : String, price : double) : MenuItem
+    + getItemNames() : List<String>
+    + createItem(name : String) : MenuItem
+  }
+
+  class EntreeFactory {
+    - prices : Map<String, Double>
+    + EntreeFactory()
+    + getCategory() : String
+    # getPrices() : Map<String, Double>
+    # newItem(name : String, price : double) : MenuItem
+  }
+
+  class DrinkFactory {
+    - prices : Map<String, Double>
+    + DrinkFactory()
+    + getCategory() : String
+    # getPrices() : Map<String, Double>
+    # newItem(name : String, price : double) : MenuItem
+  }
+
+  class DessertFactory {
+    - prices : Map<String, Double>
+    + DessertFactory()
+    + getCategory() : String
+    # getPrices() : Map<String, Double>
+    # newItem(name : String, price : double) : MenuItem
+  }
+
+  class Menu {
+    - factories : List<MenuItemFactory>
+    + Menu(factories : List<MenuItemFactory>)
+    + getItems() : List<MenuItem>
+    + findItem(name : String) : MenuItem
+  }
+}
+
+package restaurant.addon {
+  abstract class AddOnDecorator {
+    # item : MenuItem
+    # AddOnDecorator(item : MenuItem)
+    + getAvailableAddOns() : List<String>
+  }
+
+  class ExtraCheese {
+    - {static} PRICE : double = 1.00
+    + ExtraCheese(item : MenuItem)
+    + getName() : String
+    + getPrice() : double
+  }
+
+  class LargeSize {
+    - {static} PRICE : double = 1.50
+    + LargeSize(item : MenuItem)
+    + getName() : String
+    + getPrice() : double
+  }
+}
+
+package restaurant.order {
+  class Order {
+    - items : List<MenuItem>
+    - state : OrderState
+    ~ Order(items : List<MenuItem>)
+    + getItems() : List<MenuItem>
+    + getTotal() : double
+    + getStatus() : String
+    + startPreparing() : void
+    + markReady() : void
+    + serve() : void
+    ~ setState(state : OrderState) : void
+  }
+
+  class OrderBuilder {
+    - items : List<MenuItem>
+    + addItem(item : MenuItem) : OrderBuilder
+    + removeItem(index : int) : OrderBuilder
+    + save() : OrderMemento
+    + restore(memento : OrderMemento) : void
+    + build() : Order
+  }
+
+  class OrderMemento {
+    - items : List<MenuItem>
+    ~ OrderMemento(items : List<MenuItem>)
+    ~ getItems() : List<MenuItem>
+  }
+
+  class OrderHistory {
+    - snapshots : Deque<OrderMemento>
+    + push(memento : OrderMemento) : void
+    + pop() : OrderMemento
+    + isEmpty() : boolean
+  }
+
+  interface OrderObserver {
+    + onOrderPlaced(order : Order) : void
+  }
+
+  class OrderCounter {
+    - observers : List<OrderObserver>
+    + addObserver(observer : OrderObserver) : void
+    + removeObserver(observer : OrderObserver) : void
+    + placeOrder(order : Order, payment : PaymentStrategy) : String
+  }
+
+  interface OrderState <<package-private>> {
+    + getName() : String
+    + startPreparing(order : Order) : void
+    + markReady(order : Order) : void
+    + serve(order : Order) : void
+  }
+
+  abstract class BaseOrderState <<package-private>> {
+    + startPreparing(order : Order) : void
+    + markReady(order : Order) : void
+    + serve(order : Order) : void
+    - notAllowed(action : String) : IllegalStateException
+  }
+
+  class PlacedState <<package-private>> {
+    + getName() : String
+    + startPreparing(order : Order) : void
+  }
+
+  class PreparingState <<package-private>> {
+    + getName() : String
+    + markReady(order : Order) : void
+  }
+
+  class ReadyState <<package-private>> {
+    + getName() : String
+    + serve(order : Order) : void
+  }
+
+  class ServedState <<package-private>> {
+    + getName() : String
+  }
+}
+
+package restaurant.payment {
+  interface PaymentStrategy {
+    + pay(amount : double) : String
+  }
+
+  class CashPayment {
+    - amountTendered : double
+    + CashPayment(amountTendered : double)
+    + pay(amount : double) : String
+  }
+
+  class CardPayment {
+    + pay(amount : double) : String
+  }
+}
+
+package restaurant.kitchen {
+  class Kitchen {
+    - orders : List<Order>
+    + onOrderPlaced(order : Order) : void
+    + getOrders() : List<Order>
+  }
+}
+
+' ---- restaurant ----
+Main --> "1" RestaurantFacade : restaurant
+RestaurantFacade *-- "1" Menu : menu
+RestaurantFacade *-- "1" OrderCounter : counter
+RestaurantFacade *-- "1" Kitchen : kitchen
+RestaurantFacade *-- "1" OrderBuilder : builder
+RestaurantFacade *-- "1" OrderHistory : history
+RestaurantFacade ..> CashPayment : creates
+RestaurantFacade ..> CardPayment : creates
+RestaurantFacade ..> ExtraCheese : creates
+RestaurantFacade ..> LargeSize : creates
+
+' ---- menu (Factory Method) ----
+MenuItem <|.. BaseMenuItem
+BaseMenuItem <|-- Entree
+BaseMenuItem <|-- Drink
+BaseMenuItem <|-- Dessert
+MenuItemFactory <|-- EntreeFactory
+MenuItemFactory <|-- DrinkFactory
+MenuItemFactory <|-- DessertFactory
+EntreeFactory ..> Entree : creates
+DrinkFactory ..> Drink : creates
+DessertFactory ..> Dessert : creates
+Menu o-- "*" MenuItemFactory : factories
+
+' ---- addon (Decorator) ----
+MenuItem <|.. AddOnDecorator
+AddOnDecorator o-- "1" MenuItem : item
+AddOnDecorator <|-- ExtraCheese
+AddOnDecorator <|-- LargeSize
+
+' ---- order (Builder, Memento, State, Observer subject) ----
+OrderBuilder ..> Order : builds
+OrderBuilder ..> OrderMemento : creates
+OrderHistory o-- "*" OrderMemento : snapshots
+Order o-- "*" MenuItem : items
+Order --> "1" OrderState : state
+OrderState <|.. BaseOrderState
+BaseOrderState <|-- PlacedState
+BaseOrderState <|-- PreparingState
+BaseOrderState <|-- ReadyState
+BaseOrderState <|-- ServedState
+OrderCounter o-- "*" OrderObserver : observers
+OrderCounter ..> PaymentStrategy : uses
+
+' ---- payment (Strategy) ----
+PaymentStrategy <|.. CashPayment
+PaymentStrategy <|.. CardPayment
+
+' ---- kitchen (Observer) ----
+OrderObserver <|.. Kitchen
+Kitchen o-- "*" Order : orders
+@enduml

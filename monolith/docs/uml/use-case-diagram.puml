@@ -1,0 +1,21 @@
+@startuml use-case-diagram
+title Restaurant Ordering (Monolith) - Use Case Diagram
+left to right direction
+
+actor Customer
+actor Kitchen
+
+rectangle "Restaurant Ordering System" {
+  usecase "UC1: View menu" as UC1
+  usecase "UC2: Build order\n(add / customize / remove / undo)" as UC2
+  usecase "UC3: Pay and place order" as UC3
+  usecase "UC4: Update order status" as UC4
+  usecase "UC5: View order status" as UC5
+}
+
+Customer --> UC1
+Customer --> UC2
+Customer --> UC3
+Customer --> UC5
+UC4 <-- Kitchen
+@enduml
