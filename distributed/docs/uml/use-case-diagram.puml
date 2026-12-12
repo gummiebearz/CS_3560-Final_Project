@@ -1,0 +1,26 @@
+@startuml use-case-diagram
+title Survival Trivia (Distributed) - Use Case Diagram
+left to right direction
+
+actor Player
+
+rectangle "game-service" {
+  usecase "UC1: Create a game\n(choose scoring mode)" as UC1
+  usecase "UC2: Start the game" as UC2
+  usecase "UC3: Get the current question" as UC3
+  usecase "UC4: Submit an answer\n(lives / streak / GameOver)" as UC4
+}
+
+rectangle "scoring-service" {
+  usecase "UC5: View the leaderboard" as UC5
+}
+
+actor "Open Trivia DB" as OTDB <<external API>>
+
+Player --> UC1
+Player --> UC2
+Player --> UC3
+Player --> UC4
+Player --> UC5
+UC1 --> OTDB : fetch 10 questions
+@enduml

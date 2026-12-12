@@ -1,0 +1,49 @@
+@startuml sequence-diagram
+title Survival Trivia - Submit an answer (request -> message -> score)
+autonumber
+
+actor Player
+participant "Web UI" as UI
+box "game-service" #EEF4FF
+  participant GameController as GC
+  participant GameFacade as GF
+  participant Game as G
+  participant "AnswerSubmittedEvent.Builder" as B
+  participant RabbitAnswerPublisher as PUB
+end box
+queue "RabbitMQ\ntrivia.answers -> scoring.answers" as MQ
+box "scoring-service" #EEFFEE
+  participant AnswerListener as AL
+  participant AnswerScoringHandler as H
+  participant "ScoringStrategy\n(Classic / Streak)" as S
+  participant Scoreboard as SB
+  participant ScoreController as SC
+end box
+
+Player -> UI : click an answer
+UI -> GC : POST /games/{id}/answers {answer}
+GC -> GF : submitAnswer(id, answer)
+GF -> G : getCurrentQuestion()
+GF -> G : submitAnswer(answer)
+note right of G : InProgressState checks the answer,\nupdates streak / lives,\nmoves to GameOver at 0 lives or no questions
+G --> GF : correct?
+GF -> B : gameId, player, scoringMode,\ndifficulty, correct, streak, livesLeft
+B --> GF : AnswerSubmittedEvent
+GF -> PUB : publish(event)
+PUB -> MQ : convertAndSend (JSON)
+GF --> GC : correct
+GC --> UI : 200 {correct, status, lives, streak}
+
+... asynchronous ...
+MQ -> AL : AnswerSubmittedEvent (JSON)
+AL -> H : handle(answer)
+note right of H : Template Method:\nisValid() then process()
+H -> S : pointsFor(answer)
+S --> H : points
+H -> SB : addPoints(gameId, player, mode, points)
+
+UI -> SC : GET /scores
+SC -> SB : getLeaderboard()
+SB --> SC : entries (highest first)
+SC --> UI : 200 [leaderboard]
+@enduml

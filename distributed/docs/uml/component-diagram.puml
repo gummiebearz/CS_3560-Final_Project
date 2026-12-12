@@ -1,0 +1,47 @@
+@startuml component-diagram
+title Survival Trivia (Distributed) - Components and Data Ownership
+skinparam componentStyle rectangle
+left to right direction
+
+actor Player
+node "Browser" {
+  [index.html\n(web UI)] as UI
+}
+
+node "game-service (Spring Boot, :8080)" {
+  [GameController\nApiExceptionHandler] as GC
+  [GameFacade] as GF
+  [Game + GameState\n(Waiting / InProgress / GameOver)] as GS
+  [OpenTriviaAdapter\n+ QuestionFactory] as AD
+  [OpenTriviaClient] as OTC
+  [RabbitAnswerPublisher] as PUB
+  database "games\n(in memory)" as GDB
+}
+
+cloud "Open Trivia DB\n(public API)" as OTDB
+
+queue "RabbitMQ (Docker, :5672)\nexchange: trivia.answers (fanout)\nqueue: scoring.answers" as MQ
+
+node "scoring-service (Spring Boot, :8081)" {
+  [AnswerListener] as AL
+  [AnswerScoringHandler\n(ClassicScoring / StreakScoring)] as ASH
+  [ScoreController] as SC
+  database "scoreboard\n(in memory)" as SDB
+}
+
+Player --> UI
+UI --> GC : REST /games...
+GC --> GF
+GF --> GS
+GF --> AD
+AD --> OTC
+OTC --> OTDB : HTTPS GET /api.php
+GF --> PUB
+GF --> GDB : owns
+PUB --> MQ : AnswerSubmitted (JSON)
+MQ --> AL : AnswerSubmitted (JSON)
+AL --> ASH
+ASH --> SDB : owns
+UI --> SC : REST GET /scores
+SC --> SDB
+@enduml
