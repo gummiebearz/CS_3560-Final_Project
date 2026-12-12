@@ -50,15 +50,7 @@ public class GameFacade {
         Game game = getGame(gameId);
         Question question = game.getCurrentQuestion();
         boolean correct = game.submitAnswer(answer);
-        publisher.publish(AnswerSubmittedEvent.builder()
-                .gameId(game.getId())
-                .player(game.getPlayer())
-                .scoringMode(game.getScoringMode())
-                .difficulty(question.getDifficulty())
-                .correct(correct)
-                .streak(game.getStreak())
-                .livesLeft(game.getLives())
-                .build());
+        publisher.publish(toAnswerEvent(game, question, correct));
         return correct;
     }
 
@@ -68,5 +60,17 @@ public class GameFacade {
             throw new NoSuchElementException("No game with id " + gameId);
         }
         return game;
+    }
+
+    private AnswerSubmittedEvent toAnswerEvent(Game game, Question question, boolean correct) {
+        return AnswerSubmittedEvent.builder()
+                .gameId(game.getId())
+                .player(game.getPlayer())
+                .scoringMode(game.getScoringMode())
+                .difficulty(question.getDifficulty())
+                .correct(correct)
+                .streak(game.getStreak())
+                .livesLeft(game.getLives())
+                .build();
     }
 }
